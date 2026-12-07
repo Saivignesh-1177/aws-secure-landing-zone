@@ -1,0 +1,54 @@
+# Example values only. Account IDs, emails and group IDs are placeholders.
+home_region           = "us-east-1"
+allowed_regions       = ["us-east-1", "us-west-2"]
+management_account_id = "111111111111"
+
+core_account_ids = {
+  security    = "333333333333"
+  log_archive = "222222222222"
+  network     = "555555555555"
+}
+
+core_account_emails = {
+  security    = "aws-security@example.com"
+  log_archive = "aws-log-archive@example.com"
+  network     = "aws-network@example.com"
+}
+
+workload_accounts = {
+  "payments-prod"    = { email = "aws-payments-prod@example.com", ou = "Workloads/Prod", owner = "payments" }
+  "payments-nonprod" = { email = "aws-payments-nonprod@example.com", ou = "Workloads/NonProd", owner = "payments" }
+  "sandbox-platform" = { email = "aws-sandbox-platform@example.com", ou = "Sandbox", owner = "platform", account_type = "sandbox" }
+}
+
+security_contact = {
+  name  = "Security Operations"
+  title = "Security on-call"
+  email = "security@example.com"
+  phone = "+10000000000"
+}
+
+management_deploy_role_arn   = "arn:aws:iam::111111111111:role/LZ-Terraform"
+log_bucket_name              = "lz-org-logs-222222222222-us-east-1"
+identity_center_instance_arn = "arn:aws:sso:::instance/ssoins-0000000000000000"
+
+identity_center_groups = {
+  break_glass_admins  = "9067c3a1d2-00000000-0000-0000-0000-000000000001"
+  security_auditors   = "9067c3a1d2-00000000-0000-0000-0000-000000000002"
+  incident_responders = "9067c3a1d2-00000000-0000-0000-0000-000000000003"
+  platform_engineers  = "9067c3a1d2-00000000-0000-0000-0000-000000000004"
+  developers          = "9067c3a1d2-00000000-0000-0000-0000-000000000005"
+}
+
+break_glass_trusted_arns = [
+  "arn:aws:iam::111111111111:user/breakglass-1",
+  "arn:aws:iam::111111111111:user/breakglass-2",
+]
+
+alert_emails = ["security-oncall@example.com"]
+
+network = {
+  azs             = ["us-east-1a", "us-east-1b"]
+  blocked_domains = [".known-bad.example"]
+  blocked_cidrs   = ["203.0.113.0/24"]
+}

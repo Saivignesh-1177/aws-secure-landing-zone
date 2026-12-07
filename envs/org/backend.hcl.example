@@ -1,0 +1,9 @@
+# Copy to backend.hcl (gitignored) and run:
+#   terraform init -backend-config=backend.hcl
+# The bucket and table are created by envs/bootstrap.
+bucket         = "lz-tfstate-111111111111-us-east-1"
+key            = "envs/org/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "lz-tfstate-lock"
+encrypt        = true
+kms_key_id     = "alias/lz-tfstate"

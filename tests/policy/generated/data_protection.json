@@ -1,0 +1,125 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Condition": {
+        "Null": {
+          "s3:x-amz-server-side-encryption": "true"
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyS3PutWithoutSSEHeader"
+    },
+    {
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "s3:x-amz-server-side-encryption": [
+            "aws:kms",
+            "aws:kms:dsse"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyS3PutWithWeakSSE"
+    },
+    {
+      "Action": [
+        "s3:CreateBucket",
+        "s3:PutBucketAcl",
+        "s3:PutObject",
+        "s3:PutObjectAcl"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:x-amz-acl": [
+            "authenticated-read",
+            "public-read",
+            "public-read-write"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyS3PublicAcls"
+    },
+    {
+      "Action": [
+        "s3:PutAccountPublicAccessBlock"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyS3AccountPublicAccessBlockChanges"
+    },
+    {
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "ec2:MetadataHttpTokens": "required"
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Sid": "DenyRunInstancesWithoutIMDSv2"
+    },
+    {
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Condition": {
+        "NumericGreaterThan": {
+          "ec2:MetadataHttpPutResponseHopLimit": "2"
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Sid": "DenyIMDSHopLimitAboveMax"
+    },
+    {
+      "Action": [
+        "ec2:ModifyInstanceMetadataOptions"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyIMDSOptionChanges"
+    },
+    {
+      "Action": "*",
+      "Condition": {
+        "NumericLessThan": {
+          "ec2:RoleDelivery": "2.0"
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyIMDSv1Credentials"
+    }
+  ],
+  "Version": "2012-10-17"
+}

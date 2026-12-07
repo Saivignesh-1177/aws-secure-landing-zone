@@ -1,0 +1,31 @@
+# Terraform working files and state. State can hold secrets in plain text;
+# it lives in the S3 backend, never in git.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Real variable and backend files. Only the .example versions are committed.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+backend.hcl
+
+# Provider lock files: see README "Limitations".
+.terraform.lock.hcl
+
+# Local outputs (offline plan JSON for the scanner)
+out/
+
+# Python
+__pycache__/
+*.pyc

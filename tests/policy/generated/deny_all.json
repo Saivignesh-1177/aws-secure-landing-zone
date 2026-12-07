@@ -1,0 +1,11 @@
+{
+  "Statement": [
+    {
+      "Action": "*",
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyAllSuspended"
+    }
+  ],
+  "Version": "2012-10-17"
+}

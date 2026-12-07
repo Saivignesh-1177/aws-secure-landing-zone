@@ -1,0 +1,19 @@
+# Keep pinned GitHub Actions and the AWS provider constraints current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directories:
+      - /envs/*
+      - /modules/*
+      - /tests/scan
+    schedule:
+      interval: weekly
+    groups:
+      terraform-providers:
+        patterns:
+          - "*"

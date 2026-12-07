@@ -1,0 +1,167 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "organizations:LeaveOrganization"
+      ],
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyLeaveOrganization"
+    },
+    {
+      "Action": "*",
+      "Condition": {
+        "StringLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:root"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyRootUser"
+    },
+    {
+      "Action": [
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:PutEventSelectors",
+        "cloudtrail:StopLogging",
+        "cloudtrail:UpdateTrail"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "ProtectCloudTrail"
+    },
+    {
+      "Action": [
+        "guardduty:CreateFilter",
+        "guardduty:CreateIPSet",
+        "guardduty:DeleteDetector",
+        "guardduty:DeleteMembers",
+        "guardduty:DeletePublishingDestination",
+        "guardduty:DisassociateFromAdministratorAccount",
+        "guardduty:DisassociateFromMasterAccount",
+        "guardduty:DisassociateMembers",
+        "guardduty:StopMonitoringMembers",
+        "guardduty:UpdateDetector",
+        "guardduty:UpdateFilter",
+        "guardduty:UpdateIPSet"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "ProtectGuardDuty"
+    },
+    {
+      "Action": [
+        "config:DeleteConfigurationAggregator",
+        "config:DeleteConfigurationRecorder",
+        "config:DeleteConformancePack",
+        "config:DeleteDeliveryChannel",
+        "config:DeleteOrganizationConformancePack",
+        "config:PutConfigurationRecorder",
+        "config:StopConfigurationRecorder"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "ProtectConfig"
+    },
+    {
+      "Action": [
+        "securityhub:BatchDisableStandards",
+        "securityhub:DeleteMembers",
+        "securityhub:DisableSecurityHub",
+        "securityhub:DisassociateFromAdministratorAccount",
+        "securityhub:DisassociateFromMasterAccount",
+        "securityhub:DisassociateMembers"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "ProtectSecurityHub"
+    },
+    {
+      "Action": [
+        "access-analyzer:CreateArchiveRule",
+        "access-analyzer:DeleteAnalyzer",
+        "access-analyzer:UpdateArchiveRule"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "ProtectAccessAnalyzer"
+    },
+    {
+      "Action": [
+        "iam:AttachRolePolicy",
+        "iam:DeleteRole",
+        "iam:DeleteRolePermissionsBoundary",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePermissionsBoundary",
+        "iam:PutRolePolicy",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:UpdateRole",
+        "iam:UpdateRoleDescription"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": [
+            "arn:aws:iam::*:role/LZ-BreakGlass",
+            "arn:aws:iam::*:role/LZ-SecurityAutomation",
+            "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": [
+        "arn:aws:iam::*:role/LZ-*",
+        "arn:aws:iam::*:role/OrganizationAccountAccessRole"
+      ],
+      "Sid": "ProtectSecurityRoles"
+    }
+  ],
+  "Version": "2012-10-17"
+}
