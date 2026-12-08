@@ -51,7 +51,7 @@ folder with one `.tftest.hcl` file.
 | `*/tests/*.tftest.hcl` | `mock_provider "aws"` with `mock_resource` defaults wherever the provider validates an ARN or ID format. Assertions decode the JSON that would be sent to AWS. |
 | `envs/org/tests/org.tftest.hcl` | Four mocked provider aliases, `override_resource` per core account, and the cross-module checks: no `*` on `*`, admin only on break-glass, the drift check fires when IDs disagree. |
 | `tests/policy/scp_eval.py` | The evaluator. Read the module docstring first; it states exactly which semantics are implemented. |
-| `tests/policy/test_scp_cases.py` | The table of 39 API calls. `test_every_deny_statement_is_exercised` fails if someone adds a statement without a case. |
+| `tests/policy/test_scp_cases.py` | The table of 43 API calls. `test_every_deny_statement_is_exercised` fails if someone adds a statement without a case. |
 | `tests/policy/render_scps.py` | Renders the SCP JSON from Terraform. `--check` mode is what CI runs. |
 | `tests/scan/`, `tools/offline_plan.py` | How I get a real plan JSON without AWS, for the `iacscan` self-scan. |
 | `tools/check.py` | Everything CI runs, in one command. |

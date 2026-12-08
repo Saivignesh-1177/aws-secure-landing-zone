@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/header.png" width="100%" alt="aws-secure-landing-zone: Multi-account AWS landing zone with SCP guardrails proven by a policy evaluator, tested offline. 39 / 39 SCP evaluator cases; 60 / 60 terraform test runs; 317 / 0 checkov pass / fail">
+  <img src="docs/header.png" width="100%" alt="aws-secure-landing-zone: Multi-account AWS landing zone with SCP guardrails proven by a policy evaluator, tested offline. 43 / 43 SCP evaluator cases; 60 / 60 terraform test runs; 317 / 0 checkov pass / fail">
 </p>
 
-**A multi-account AWS organization in Terraform: SCP guardrails, an Object Lock org trail, delegated security services, Identity Center least privilege and an inspected egress hub.** Tested offline: 39/39 SCP evaluator cases, 60/60 `terraform test` runs, checkov 317 passed and 0 failed. Not yet applied to a live organization.
+**A multi-account AWS organization in Terraform: SCP guardrails, an Object Lock org trail, delegated security services, Identity Center least privilege and an inspected egress hub.** Tested offline: 43/43 SCP evaluator cases, 60/60 `terraform test` runs, checkov 317 passed and 0 failed. Not yet applied to a live organization.
 
 [![CI](https://github.com/Saivignesh-1177/aws-secure-landing-zone/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/aws-secure-landing-zone/actions/workflows/ci.yml)
 
@@ -25,7 +25,7 @@ This repo is that set of decisions for a multi-account AWS organization, in Terr
 - break-glass and incident-response roles, with alarms that page when the guardrails are touched.
 
 Everything is tested offline. `terraform test` runs every module against a mocked AWS provider, a small Python
-SCP evaluator checks the generated policies against 39 API calls, checkov scans the Terraform, and no step needs
+SCP evaluator checks the generated policies against 43 API calls, checkov scans the Terraform, and no step needs
 an AWS account or credentials. I have **not** applied this to a live organization; see
 [Limitations](#limitations). Measured numbers are in [Results](#results).
 
@@ -104,7 +104,8 @@ All four are deny-lists generated from HCL in [`modules/scp-documents`](modules/
 `jsonencode`; the rendered JSON is committed in [`tests/policy/generated`](tests/policy/generated). Why
 four documents instead of one per control is in [ADR-0001](docs/ADR/0001-scp-bundling-and-deny-list-strategy.md).
 "Security admins" below means `LZ-SecurityAutomation`, `LZ-BreakGlass` and the deploy role
-`OrganizationAccountAccessRole`.
+`OrganizationAccountAccessRole`. These are matched by role name in any account. No module here creates
+`LZ-SecurityAutomation`; the name is reserved for a future automation role, see [Limitations](#limitations).
 
 | Policy / Sid | Intent | Statement | What breaks if it is removed |
 |---|---|---|---|
@@ -261,7 +262,7 @@ tested too, with `expect_failures`.
 and per-level-allow semantics for SCPs, wildcard matching, `NotAction`, `NotResource`, `...IfExists`,
 `Null`, negated operators on missing keys, `ForAnyValue` / `ForAllValues`. It raises on anything it does not
 model rather than guessing. [`test_scp_cases.py`](tests/policy/test_scp_cases.py) evaluates the rendered
-SCPs against 39 API calls (action, region, principal, condition keys) and fails if any Deny statement is
+SCPs against 43 API calls (action, region, principal, condition keys) and fails if any Deny statement is
 not exercised by at least one case.
 
 **Self-scan with `iacscan`.** `tools/offline_plan.py` produces a real `terraform show -json` plan from
@@ -299,8 +300,8 @@ AWS credentials on the machine. CI runs the same steps on Ubuntu with Python 3.1
 | `terraform fmt -check -recursive` | pass |
 | `terraform init -backend=false` + `validate` | 18 of 20 roots validated directly (13 modules, 3 envs, 2 test fixtures), all pass. `security-tooling` and `spoke-vpc` declare `configuration_aliases`, which Terraform 1.9 will not validate standalone ("Provider configuration not present"); both validate through `envs/org` and run their own tests. |
 | `terraform test` (mocked providers) | 60 runs across 17 suites (15 modules, `envs/bootstrap`, `envs/org`), 60 passed, 0 failed. The `envs/org` suite takes about 2 to 3 minutes. |
-| Generated SCP JSON vs Terraform | up to date (4 policies plus `sizes.json`). Minified sizes: baseline 3,188, data_protection 1,755, region 575, deny_all 109 characters, all under 5,120. |
-| SCP evaluator cases | 39 of 39 pass: 23 calls denied, each by the expected `Sid`, and 16 allowed. All 18 Deny statements are exercised by at least one case. |
+| Generated SCP JSON vs Terraform | up to date (4 policies plus `sizes.json`). Minified sizes: baseline 3,205, data_protection 1,755, region 575, deny_all 109 characters, all under 5,120. |
+| SCP evaluator cases | 43 of 43 pass: 25 calls denied, each by the expected `Sid`, and 18 allowed. All 18 Deny statements are exercised by at least one case. |
 | Python unittest total | 28 tests (24 evaluator semantics tests plus 4 case-table tests), all pass |
 | checkov 3.4.14 | 317 passed, 0 failed, 72 skipped (25 inline skip annotations; the count is higher because modules are instantiated several times) |
 | `iacscan` on the offline plan | 120 resource changes, 0 findings. With `is_multi_region_trail` flipped to false in a copy, 1 HIGH finding (IAC-AWS-007), so the clean result is not a blind scanner. |
@@ -320,6 +321,13 @@ AWS credentials on the machine. CI runs the same steps on Ubuntu with Python 3.1
   account and is exempt from several SCP statements. In production I would replace it with a narrower
   `LZ-Terraform` role trusted only by the pipeline and put `OrganizationAccountAccessRole` behind
   break-glass. The "admin only on break-glass" test covers roles this repo creates, not that one.
+- **SCP exemptions are by role name.** `security_admin_principal_arns` exempts
+  `arn:aws:iam::*:role/LZ-SecurityAutomation`, and no module creates that role. `ProtectSecurityRoles`
+  now denies `iam:CreateRole` on `role/LZ-*` for everyone outside the exempt list, so a member account
+  admin cannot create the role and step outside the guardrails (two evaluator cases cover this). What is
+  left: whoever holds `OrganizationAccountAccessRole` or `LZ-BreakGlass` can still create it, and
+  `iam:PassRole` on protected roles is not denied. If the role is never going to exist, the name should
+  come out of the list.
 - **Regional gaps.** Config recorders and the Access Analyzer are created in the home region only. A real
   rollout needs one per allowed region, which in Terraform 1.9 means one provider block per region.
 - **Workload spokes and workload baselines** use `envs/account-baseline` once per account. There is no

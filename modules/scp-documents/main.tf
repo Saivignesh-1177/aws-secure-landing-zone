@@ -110,6 +110,7 @@ locals {
       Effect = "Deny"
       Action = [
         "iam:AttachRolePolicy",
+        "iam:CreateRole",
         "iam:DeleteRole",
         "iam:DeleteRolePermissionsBoundary",
         "iam:DeleteRolePolicy",
