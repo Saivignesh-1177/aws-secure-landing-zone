@@ -65,6 +65,11 @@ CASES = [
     # --- protected roles
     ("edit trust of LZ role", WORKLOAD_PATH, req("iam:UpdateAssumeRolePolicy", resource=f"arn:aws:iam::{ACCOUNT}:role/LZ-BreakGlass"), False, "ProtectSecurityRoles"),
     ("edit trust of app role", WORKLOAD_PATH, req("iam:UpdateAssumeRolePolicy", resource=f"arn:aws:iam::{ACCOUNT}:role/app/api"), True, None),
+    # The exemption is by role name, so creating a role with an exempt name must be denied too.
+    ("pre-create the exempt automation role", WORKLOAD_PATH, req("iam:CreateRole", resource=f"arn:aws:iam::{ACCOUNT}:role/LZ-SecurityAutomation"), False, "ProtectSecurityRoles"),
+    ("pre-create a look-alike break-glass role", WORKLOAD_PATH, req("iam:CreateRole", resource=f"arn:aws:iam::{ACCOUNT}:role/LZ-BreakGlass"), False, "ProtectSecurityRoles"),
+    ("create an app role", WORKLOAD_PATH, req("iam:CreateRole", resource=f"arn:aws:iam::{ACCOUNT}:role/app/api"), True, None),
+    ("deploy role creates an LZ role", WORKLOAD_PATH, req("iam:CreateRole", principal=ORG_ACCESS_ROLE, resource=f"arn:aws:iam::{ACCOUNT}:role/LZ-ConfigRecorder"), True, None),
     ("org access role edits LZ role", WORKLOAD_PATH, req("iam:AttachRolePolicy", principal=ORG_ACCESS_ROLE, resource=f"arn:aws:iam::{ACCOUNT}:role/LZ-IncidentResponse"), True, None),
     # --- regions
     ("regional call outside allow-list", WORKLOAD_PATH, req("ec2:DescribeInstances", region="eu-west-1"), False, "DenyOutsideAllowedRegions"),
