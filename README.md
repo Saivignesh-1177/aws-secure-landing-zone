@@ -1,6 +1,10 @@
-# AWS Secure Landing Zone (Terraform)
+<p align="center">
+  <img src="docs/header.png" width="100%" alt="aws-secure-landing-zone: Multi-account AWS landing zone with SCP guardrails proven by a policy evaluator, tested offline. 39 / 39 SCP evaluator cases; 60 / 60 terraform test runs; 317 / 0 checkov pass / fail">
+</p>
 
-![ci](https://github.com/Saivignesh-1177/aws-secure-landing-zone/actions/workflows/ci.yml/badge.svg)
+**A multi-account AWS organization in Terraform: SCP guardrails, an Object Lock org trail, delegated security services, Identity Center least privilege and an inspected egress hub.** Tested offline: 39/39 SCP evaluator cases, 60/60 `terraform test` runs, checkov 317 passed and 0 failed. Not yet applied to a live organization.
+
+[![CI](https://github.com/Saivignesh-1177/aws-secure-landing-zone/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/aws-secure-landing-zone/actions/workflows/ci.yml)
 
 ## The problem
 
@@ -28,6 +32,7 @@ an AWS account or credentials. I have **not** applied this to a live organizatio
 ## Architecture
 
 ```mermaid
+%%{init: {'theme':'neutral'}}%%
 flowchart TB
   subgraph MGMT["Management account (no workloads, SCPs do not apply here)"]
     ORG["Organizations + 4 SCPs"]
@@ -66,6 +71,7 @@ flowchart TB
 Traffic path for a spoke reaching the internet:
 
 ```mermaid
+%%{init: {'theme':'neutral'}}%%
 flowchart LR
   A["Spoke private subnet<br/>(no IGW)"] -->|"0.0.0.0/0"| B["TGW<br/>spokes RT"]
   B -->|"0.0.0.0/0"| C["Inspection VPC<br/>TGW subnet (AZ a)"]
